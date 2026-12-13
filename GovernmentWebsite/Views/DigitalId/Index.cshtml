@@ -1,0 +1,26 @@
+@{
+    ViewData["Title"] = "Digital ID";
+    ViewData["Nav"] = "digital-id";
+}
+
+<div class="mx-auto max-w-4xl space-y-8">
+    <div>
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Resident credential</span>
+        <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Barangay Digital ID</h1>
+        <p class="mt-1 text-sm text-slate-500">Your resident ID with a QR code that barangay staff and offices can scan to confirm it is genuine.</p>
+    </div>
+
+    <div id="id-view" aria-live="polite"><div class="skeleton h-72"></div></div>
+
+    <form id="id-lookup" class="card flex flex-col gap-3 p-5 sm:flex-row sm:items-end" novalidate>
+        <div class="flex-1">
+            <label for="id-code" class="field-label">Applied on another device?</label>
+            <input id="id-code" type="text" class="field-input ref-code uppercase" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="Enter your Digital ID reference code" />
+        </div>
+        <button type="submit" class="btn btn-secondary">Load my ID</button>
+    </form>
+</div>
+
+@section Scripts {
+    <script src="~/js/digital-id.js" asp-append-version="true"></script>
+}

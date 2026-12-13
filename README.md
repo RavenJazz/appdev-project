@@ -4,7 +4,7 @@ A group project for a government website that handles government forms.
 
 ## Current Progress
 - **Backend (In Progress):** Added initial ASP.NET Core Web API code for form submissions and reference code lookups using an in-memory service while the database and frontend are still being built.
-- **Frontend (In Progress):** Conceptualizing design for frontend.
+- **Frontend (Implemented):** Citizen portal and staff console built from the Stitch "e-Barangay" design (see *Front End* below).
 - **Database (In Progress)**
 
 ### In Database
@@ -21,8 +21,37 @@ For the Client Side, the website could do these four functionalities:
 While for the Administrative Side:
 - There is still no functionalities here as it is currently in progress.
 
-**Known Issue:**
-  - Submitted data is not being saved in the database on the client side.
+**Known Issue (cause found):**
+  - The old placeholder form sent `contactNumber: ""` when the field was left blank, and the API's `[Phone]` validation rejects an empty string with HTTP 400, so nothing was saved. The new forms omit the field when it is empty. (If you add other clients, send `null`/omit instead of `""`.)
+
+---
+
+## Front End
+
+Pages (Razor views + vanilla JS, styled with Tailwind CSS compiled from the Stitch design tokens):
+
+| Route | Purpose |
+|---|---|
+| `/` | Dashboard: request tracker, Digital ID, service catalog |
+| `/apply/{slug}` | Application form for each service (clearance, indigency, residency, business permit + renewal, blotter, complaint, special permit, pet registration, digital ID) |
+| `/track`, `/track/{code}` | Look up a request by reference code; edit details or withdraw it |
+| `/digital-id`, `/verify/{code}` | Resident ID card with QR code, and the public verification page the QR opens |
+| `/Admin` | Staff console: filter, review, set status + notes, delete |
+
+How it is organised:
+- `Models/ServiceCatalog.cs` is the single source of truth for every service (card text, fee, form fields). Add a service by adding an entry; the dashboard, form, tracker and staff console pick it up. **Fees, turnaround times and requirements are sample values; replace them with your barangay's Citizen's Charter.**
+- `appsettings.json` -> `"Barangay"` holds the barangay name, address, hotline and office hours shown on every page.
+- `wwwroot/js/site.js` (shared helpers), `forms.js` (catalog-driven form renderer), plus one script per page.
+- No login exists yet, so a device remembers its own submitted reference codes (and an optional resident profile) in the browser's localStorage. Residents on another device use the reference code on `/track`.
+
+### Changing styles
+The compiled stylesheet `wwwroot/css/site.css` is committed, so `dotnet run` needs no Node. To change the design, edit `Styles/site.src.css` / `tailwind.config.js` (or any class in a view) and rebuild:
+```bash
+cd GovernmentWebsite
+npm install      # first time only
+npm run build:css   # or: npm run watch:css
+```
+The primary button / focus colour is the `brand` colour in `tailwind.config.js`.
 
 ---
 

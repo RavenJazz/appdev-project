@@ -1,0 +1,49 @@
+@{
+    ViewData["Title"] = "Track a Request";
+    ViewData["Nav"] = "track";
+    var initialCode = ViewData["Code"] as string ?? string.Empty;
+}
+
+<div class="mx-auto max-w-3xl space-y-8">
+    <div>
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Request tracking</span>
+        <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Track a Request</h1>
+        <p class="mt-1 text-sm text-slate-500">Enter the reference code you received when you submitted your request to see its status, update your details, or withdraw it.</p>
+    </div>
+
+    <form id="track-form" class="card flex flex-col gap-3 p-5 sm:flex-row sm:items-end" novalidate>
+        <div class="flex-1">
+            <label for="track-code" class="field-label">Reference code</label>
+            <input id="track-code" type="text" class="field-input ref-code uppercase" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="GOV-20261120-ABC123" value="@initialCode" required />
+        </div>
+        <button type="submit" id="track-btn" class="btn btn-primary sm:min-w-[9rem]">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>Look up
+        </button>
+    </form>
+
+    <div id="track-result" aria-live="polite"></div>
+</div>
+
+@* Edit dialog (filled by track.js) *@
+<dialog id="edit-dialog" class="modal modal-lg" aria-labelledby="edit-title" data-backdrop-close>
+    <form id="edit-form" class="p-6 sm:p-8" novalidate>
+        <div class="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
+            <div>
+                <h2 id="edit-title" class="text-lg font-bold text-slate-900">Edit request details</h2>
+                <p class="mt-1 text-sm text-slate-500">Reference <span id="edit-ref" class="ref-code text-slate-700"></span></p>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm -mr-2 -mt-1 !px-2" data-dialog-close aria-label="Close"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span></button>
+        </div>
+        <div id="edit-fields" class="mt-6"></div>
+        <div id="edit-alert" class="mt-5" aria-live="assertive"></div>
+        <div class="mt-6 flex justify-end gap-3 border-t border-slate-100 pt-5">
+            <button type="button" class="btn btn-ghost" data-dialog-close>Cancel</button>
+            <button type="submit" id="edit-save" class="btn btn-primary">Save changes</button>
+        </div>
+    </form>
+</dialog>
+
+@section Scripts {
+    <script src="~/js/forms.js" asp-append-version="true"></script>
+    <script src="~/js/track.js" asp-append-version="true"></script>
+}

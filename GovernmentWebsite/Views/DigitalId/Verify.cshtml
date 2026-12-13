@@ -1,0 +1,27 @@
+@{
+    ViewData["Title"] = "Verify a Digital ID";
+    ViewData["Nav"] = "digital-id";
+    var initialCode = ViewData["Code"] as string ?? string.Empty;
+}
+
+<div class="mx-auto max-w-xl space-y-8">
+    <div class="text-center">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Verification</span>
+        <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Verify a Barangay Digital ID</h1>
+        <p class="mt-1 text-sm text-slate-500">Scan the QR code on an ID, or enter its reference code, to confirm it was issued by the barangay.</p>
+    </div>
+
+    <form id="verify-form" class="card flex flex-col gap-3 p-5 sm:flex-row sm:items-end" novalidate>
+        <div class="flex-1">
+            <label for="verify-code" class="field-label">ID reference code</label>
+            <input id="verify-code" type="text" class="field-input ref-code uppercase" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="GOV-20261120-ABC123" value="@initialCode" required />
+        </div>
+        <button type="submit" class="btn btn-primary">Verify</button>
+    </form>
+
+    <div id="verify-result" aria-live="polite"></div>
+</div>
+
+@section Scripts {
+    <script src="~/js/verify.js" asp-append-version="true"></script>
+}
