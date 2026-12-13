@@ -4,7 +4,11 @@
 # https://aka.ms/yaml
 
 trigger:
-- master
+  branches:
+    include:
+      - master
+      - database
+      - frontend
 
 pool:
   vmImage: ubuntu-latest
