@@ -1,6 +1,30 @@
-﻿@{
-    ViewData["Title"] = "Privacy Policy";
+@inject Microsoft.Extensions.Options.IOptions<BarangayOptions> BrgyOptions
+@{
+    ViewData["Title"] = "Data Privacy Notice";
+    var brgy = BrgyOptions.Value;
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+<article class="card card-pad mx-auto max-w-3xl">
+    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Legal</span>
+    <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900">Data Privacy Notice</h1>
+    <p class="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">Sample text. Have your barangay's Data Protection Officer review and replace this notice before going live.</p>
+
+    <div class="mt-6 space-y-6 text-sm leading-relaxed text-slate-600">
+        <section>
+            <h2 class="text-base font-bold text-slate-900">What we collect</h2>
+            <p class="mt-1">When you file a request, Barangay @brgy.Name collects the details on the form: your name, email, mobile number, address and the information needed for the specific service (for example your date of birth, business details or incident report).</p>
+        </section>
+        <section>
+            <h2 class="text-base font-bold text-slate-900">Why we collect it</h2>
+            <p class="mt-1">Only to process and record your request, contact you about it, and keep barangay records as required. Your data is handled in line with the Data Privacy Act of 2012 (RA 10173).</p>
+        </section>
+        <section>
+            <h2 class="text-base font-bold text-slate-900">On your device</h2>
+            <p class="mt-1">If you choose to save a resident profile, your details and reference codes are stored in this browser only. You can remove them at any time from the profile menu.</p>
+        </section>
+        <section>
+            <h2 class="text-base font-bold text-slate-900">Your rights and contact</h2>
+            <p class="mt-1">You may ask to access or correct your data. Contact the Barangay Hall at @brgy.Hotline or <a class="underline" href="mailto:@brgy.Email">@brgy.Email</a>.</p>
+        </section>
+    </div>
+</article>

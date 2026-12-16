@@ -1,0 +1,22 @@
+@model ServiceDefinition
+<article class="card flex flex-col justify-between p-6 transition hover:border-slate-300 hover:shadow-lift" data-category="@Model.Category">
+    <div class="space-y-4">
+        <div class="flex items-center justify-between gap-2">
+            <span class="icon-tile @ServiceTheme.IconTile(Model.Tone)">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">@Model.Icon</span>
+            </span>
+            <span class="chip @ServiceTheme.FeeChip(Model.FeeTone)">@Model.Fee</span>
+        </div>
+        <div>
+            <h3 class="font-display text-base font-semibold text-slate-900">@Model.Title</h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-slate-500">@Model.Summary</p>
+        </div>
+        <ul class="space-y-1.5 border-t border-slate-100 pt-3 text-xs text-slate-500">
+            <li class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[15px] text-slate-400" aria-hidden="true">schedule</span>@Model.Turnaround</li>
+            <li class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[15px] text-slate-400" aria-hidden="true">description</span>Req: @Model.Requirements</li>
+        </ul>
+    </div>
+    <div class="mt-6">
+        <a class="btn w-full @ServiceTheme.CardButton(Model.Tone)" href="@Url.Content("~/apply/" + Model.Slug)">@Model.ApplyLabel</a>
+    </div>
+</article>

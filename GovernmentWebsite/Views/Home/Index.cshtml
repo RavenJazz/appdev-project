@@ -1,8 +1,149 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@inject Microsoft.Extensions.Options.IOptions<BarangayOptions> BrgyOptions
+@{
+    ViewData["Title"] = "Citizen Services";
+    ViewData["Nav"] = "home";
+    var brgy = BrgyOptions.Value;
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="space-y-12">
+    @* ---------- 1. Welcome + summary ---------- *@
+    <section class="card p-6 sm:p-10">
+        <div class="flex flex-col justify-between gap-8 lg:flex-row lg:items-center">
+            <div class="max-w-2xl space-y-3">
+                <div class="inline-flex items-center gap-2 rounded-full border border-slate-200/60 bg-slate-100/90 px-2.5 py-1 text-xs font-medium text-slate-600">
+                    <span id="hero-dot" class="h-2 w-2 rounded-full bg-slate-400"></span>
+                    <span id="hero-badge">Welcome to e-Barangay</span>
+                </div>
+                <h1 id="hero-title" class="text-2xl font-bold leading-snug tracking-tight text-slate-900 sm:text-3xl">Mabuhay!</h1>
+                <p id="hero-sub" class="text-sm leading-relaxed text-slate-500">
+                    Request barangay documents, file reports and track every request online, without the long lines at the Barangay Hall.
+                </p>
+            </div>
+            <div class="flex shrink-0 flex-wrap items-center gap-3">
+                <a href="#services-catalog" class="btn btn-primary">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_circle</span>New Request
+                </a>
+                <a href="@Url.Content("~/track")" class="btn btn-secondary">
+                    <span class="material-symbols-outlined text-[18px] text-slate-500" aria-hidden="true">travel_explore</span>Track a Request
+                </a>
+            </div>
+        </div>
+
+        <dl class="mt-8 grid grid-cols-2 gap-6 border-t border-slate-100 pt-6 md:grid-cols-4">
+            <div>
+                <dt class="text-xs font-medium text-slate-400">Active Requests</dt>
+                <dd class="mt-1 flex flex-wrap items-baseline gap-2">
+                    <span id="stat-active" class="font-display text-xl font-semibold text-slate-900">–</span>
+                    <span id="stat-active-note" class="hidden rounded bg-emerald-50 px-1.5 py-0.5 text-[11px] font-medium text-emerald-700"></span>
+                </dd>
+            </div>
+            <div>
+                <dt class="text-xs font-medium text-slate-400">Digital ID</dt>
+                <dd id="stat-id" class="mt-1 flex items-center gap-1 font-display text-sm font-semibold text-slate-700">–</dd>
+            </div>
+            <div>
+                <dt class="text-xs font-medium text-slate-400">Pets Registered</dt>
+                <dd class="mt-1 flex flex-wrap items-baseline gap-2">
+                    <span id="stat-pets" class="font-display text-xl font-semibold text-slate-900">–</span>
+                    <span id="stat-pets-note" class="text-xs text-slate-500"></span>
+                </dd>
+            </div>
+            <div>
+                <dt class="text-xs font-medium text-slate-400">Reports Filed</dt>
+                <dd class="mt-1 flex flex-wrap items-baseline gap-2">
+                    <span id="stat-reports" class="font-display text-xl font-semibold text-slate-900">–</span>
+                    <span class="text-xs text-slate-500">blotter / complaints</span>
+                </dd>
+            </div>
+        </dl>
+    </section>
+
+    @* ---------- 2. Tracker + Digital ID ---------- *@
+    <div class="grid grid-cols-1 items-start gap-8 lg:grid-cols-12" id="active-tracking">
+        <section class="card space-y-6 p-6 sm:p-8 lg:col-span-8" aria-labelledby="tracker-title">
+            <div class="flex flex-col justify-between gap-2 border-b border-slate-100 pb-4 sm:flex-row sm:items-center">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-[20px] text-slate-600" aria-hidden="true">assignment_turned_in</span>
+                        <h2 id="tracker-title" class="text-lg font-bold tracking-tight text-slate-900">Active Request Tracker</h2>
+                    </div>
+                    <p class="mt-0.5 text-xs text-slate-400">Live status of the requests you submitted from this device.</p>
+                </div>
+                <a href="@Url.Content("~/track")" class="chip chip-slate self-start hover:bg-slate-200 sm:self-auto">Track by reference code</a>
+            </div>
+            <div id="tracker-list" class="space-y-4" aria-live="polite">
+                <div class="skeleton h-28"></div>
+                <div class="skeleton h-28"></div>
+            </div>
+        </section>
+
+        <div class="space-y-6 lg:col-span-4" id="digital-id-panel">
+            <div id="id-panel"><div class="skeleton h-60"></div></div>
+
+            <div class="card space-y-3 p-6">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[18px] text-slate-500" aria-hidden="true">support_agent</span>
+                    <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-700">Citizen Assistance Desk</h2>
+                </div>
+                <p class="text-sm leading-relaxed text-slate-500">
+                    Need help with a request, or in-person assistance such as the senior citizen lane? Contact the Barangay Hall.
+                </p>
+                <div class="flex items-center justify-between gap-3 border-t border-slate-100 pt-3 text-xs">
+                    <div>
+                        <span class="block text-[11px] text-slate-400">Office hours</span>
+                        <span class="font-medium text-slate-800">@brgy.OfficeHours</span>
+                    </div>
+                    <a href="tel:@(new string(brgy.Hotline.Where(c => char.IsDigit(c) || c == '+').ToArray()))" class="btn btn-secondary btn-sm">
+                        <span class="material-symbols-outlined text-[14px]" aria-hidden="true">call</span>@brgy.Hotline
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @* ---------- 3. Service catalog ---------- *@
+    <section class="space-y-6 pt-4" id="services-catalog" aria-labelledby="catalog-title">
+        <div class="flex flex-col justify-between gap-4 border-b border-slate-200/80 pb-3 md:flex-row md:items-end">
+            <div>
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Citizen Charter Directory</span>
+                <h2 id="catalog-title" class="mt-1 text-2xl font-bold tracking-tight text-slate-900">Public Services Catalog</h2>
+                <p class="mt-0.5 text-sm text-slate-500">Choose a service to file your request online.</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5" role="group" aria-label="Filter services">
+                <button type="button" class="pill" data-filter="" aria-pressed="true">All Services</button>
+                @foreach (var category in ServiceCatalog.Categories)
+                {
+                    <button type="button" class="pill" data-filter="@category" aria-pressed="false">@category</button>
+                }
+            </div>
+        </div>
+
+        <div id="catalog-grid" class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            @foreach (var service in ServiceCatalog.All)
+            {
+                <partial name="_ServiceCard" model="service" />
+            }
+        </div>
+    </section>
+
+    @* ---------- 4. Announcement (SAMPLE CONTENT: replace with a real announcement or remove) ---------- *@
+    <section class="card flex flex-col items-start justify-between gap-6 p-6 sm:p-8 lg:flex-row lg:items-center">
+        <div class="flex items-start gap-4">
+            <span class="icon-tile h-12 w-12 bg-amber-50 text-amber-800">
+                <span class="material-symbols-outlined text-[24px]" aria-hidden="true">event_upcoming</span>
+            </span>
+            <div class="space-y-1">
+                <span class="rounded bg-amber-50 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-amber-700">Community announcement</span>
+                <h3 class="font-display text-base font-bold text-slate-900">Free Anti-Rabies Vaccination Drive</h3>
+                <p class="max-w-2xl text-sm leading-relaxed text-slate-500">
+                    Bring your dogs and cats to the Barangay Hall covered court. Registered pets get priority. Register your pet online first to speed things up.
+                </p>
+            </div>
+        </div>
+        <a href="@Url.Content("~/apply/pet-registration")" class="btn btn-primary shrink-0">Register your pet</a>
+    </section>
 </div>
+
+@section Scripts {
+    <script src="~/js/home.js" asp-append-version="true"></script>
+}

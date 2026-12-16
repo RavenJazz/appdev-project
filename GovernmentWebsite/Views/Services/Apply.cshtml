@@ -1,0 +1,95 @@
+@model ServiceDefinition
+@{
+    ViewData["Title"] = Model.Title;
+    ViewData["Nav"] = "services";
+}
+
+<nav aria-label="Breadcrumb" class="mb-6 flex flex-wrap items-center gap-1.5 text-sm text-slate-500">
+    <a href="@Url.Content("~/")" class="hover:text-slate-900">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <a href="@Url.Content("~/#services-catalog")" class="hover:text-slate-900">Services</a>
+    <span aria-hidden="true">/</span>
+    <span class="font-medium text-slate-800" aria-current="page">@Model.Title</span>
+</nav>
+
+<div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
+    <div class="lg:col-span-8">
+        @* ---------- Application form ---------- *@
+        <section id="apply-card" class="card card-pad">
+            <div class="flex items-start gap-4">
+                <span class="icon-tile h-12 w-12 @ServiceTheme.IconTile(Model.Tone)">
+                    <span class="material-symbols-outlined text-[24px]" aria-hidden="true">@Model.Icon</span>
+                </span>
+                <div>
+                    <h1 class="text-2xl font-bold tracking-tight text-slate-900">@Model.Title</h1>
+                    <p class="mt-1 text-sm leading-relaxed text-slate-500">@Model.Intro</p>
+                </div>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.Notice))
+            {
+                <div class="@(Model.IsUrgent ? "border-rose-200 bg-rose-50 text-rose-900" : "border-amber-200 bg-amber-50 text-amber-900") mt-6 flex gap-3 rounded-xl border px-4 py-3 text-sm" role="note">
+                    <span class="material-symbols-outlined mt-0.5 text-[20px]" aria-hidden="true">@(Model.IsUrgent ? "warning" : "info")</span>
+                    <p class="leading-relaxed">@Model.Notice</p>
+                </div>
+            }
+
+            <noscript><p class="mt-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">JavaScript is required to submit this form.</p></noscript>
+
+            <form id="apply-form" class="mt-8 space-y-8" data-slug="@Model.Slug" novalidate>
+                <div id="form-fields" aria-live="polite"><div class="skeleton h-64"></div></div>
+
+                @* Declaration (amber "sworn statement" block from the design system) *@
+                <div class="rounded-xl border border-slate-200 bg-amber-50/60 p-4">
+                    <label class="flex cursor-pointer items-start gap-3">
+                        <input type="checkbox" id="consent" class="check mt-0.5" required />
+                        <span class="text-sm leading-relaxed text-slate-700">
+                            I certify that the information provided is true and correct, and I consent to the Barangay processing my personal data for this request in accordance with the Data Privacy Act of 2012 (RA 10173).
+                            <a class="underline" href="@Url.Content("~/Home/Privacy")" target="_blank" rel="noopener">Read the privacy notice</a>.
+                        </span>
+                    </label>
+                </div>
+
+                <label class="flex cursor-pointer items-start gap-3 text-sm text-slate-600">
+                    <input type="checkbox" id="remember" class="check mt-0.5" />
+                    <span>Save my name, contact details and address on this device to pre-fill future forms. <span class="text-slate-400">Don't tick this on a shared computer.</span></span>
+                </label>
+
+                <div id="form-alert" aria-live="assertive"></div>
+
+                <div class="flex flex-col-reverse gap-3 border-t border-slate-100 pt-6 sm:flex-row sm:justify-end">
+                    <a href="@Url.Content("~/#services-catalog")" class="btn btn-ghost">Cancel</a>
+                    <button type="submit" id="submit-btn" class="btn @(Model.IsUrgent ? "btn-danger" : "btn-primary") sm:min-w-[12rem]">Submit request</button>
+                </div>
+            </form>
+        </section>
+
+        @* ---------- Confirmation (shown after a successful submit) ---------- *@
+        <section id="apply-success" class="card card-pad hidden" tabindex="-1" aria-live="polite"></section>
+    </div>
+
+    @* ---------- Service summary ---------- *@
+    <aside class="space-y-6 lg:sticky lg:top-28 lg:col-span-4">
+        <div class="card space-y-4 p-6">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500">Service summary</h2>
+            <dl class="space-y-3 text-sm">
+                <div class="flex items-center justify-between gap-3"><dt class="text-slate-500">Fee</dt><dd><span class="chip @ServiceTheme.FeeChip(Model.FeeTone)">@Model.Fee</span></dd></div>
+                <div class="flex items-start justify-between gap-3"><dt class="text-slate-500">Processing</dt><dd class="text-right font-medium text-slate-800">@Model.Turnaround</dd></div>
+                <div class="flex items-start justify-between gap-3"><dt class="text-slate-500">Bring</dt><dd class="text-right font-medium text-slate-800">@Model.Requirements</dd></div>
+            </dl>
+        </div>
+        <div class="card p-6">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500">What happens next</h2>
+            <ol class="mt-4 space-y-4 text-sm">
+                <li class="flex gap-3"><span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-900 text-xs font-semibold text-white">1</span><span><strong class="font-semibold text-slate-900">Submit</strong><br /><span class="text-slate-500">You get a reference code right away.</span></span></li>
+                <li class="flex gap-3"><span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-900 text-xs font-semibold text-white">2</span><span><strong class="font-semibold text-slate-900">Barangay review</strong><br /><span class="text-slate-500">Staff review it. Follow progress on the Track page.</span></span></li>
+                <li class="flex gap-3"><span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-900 text-xs font-semibold text-white">3</span><span><strong class="font-semibold text-slate-900">Claim or follow up</strong><br /><span class="text-slate-500">Once approved, claim it at the Barangay Hall.</span></span></li>
+            </ol>
+        </div>
+    </aside>
+</div>
+
+@section Scripts {
+    <script src="~/js/forms.js" asp-append-version="true"></script>
+    <script src="~/js/apply.js" asp-append-version="true"></script>
+}
