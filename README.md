@@ -8,7 +8,7 @@ A group project: an ASP.NET Core MVC web app where residents request, submit and
 
 | Area | Status |
 |---|---|
-| **Backend (REST API)** | Implemented. Submit, track, update, delete, list and change status of requests. Uses the database-backed service. |
+| **Backend** | Implemented. Submit, track, update, delete, list and change status of requests. Uses the database-backed service. |
 | **Database** | Implemented. SQLite with Entity Framework Core migrations. |
 | **Front end** | Implemented. Citizen portal and staff console built from the Stitch "e-Barangay" design (see *Front End* below). |
 | **Authentication / login** | Not yet implemented. See *Known Limitations*. |
