@@ -430,6 +430,47 @@
   };
 
   /* ------------------------------------------------------------------ header: mobile menu + resident profile */
+  function initNav() {
+    const catalog = document.getElementById('services-catalog');
+    if (!catalog) return;
+
+    const syncActiveNav = () => {
+      const activeKey = window.location.hash === '#services-catalog' ? 'services' : 'home';
+      document.querySelectorAll('[data-nav-key]').forEach((link) => {
+        const active = link.dataset.navKey === activeKey;
+        const mobile = link.closest('#mobile-nav');
+        const stateClasses = mobile
+          ? {
+              'bg-slate-100': active,
+              'font-semibold': active,
+              'text-slate-900': active,
+              'font-medium': !active,
+              'text-slate-600': !active,
+              'hover:bg-slate-50': !active,
+              'hover:text-slate-900': !active
+            }
+          : {
+              'bg-white': active,
+              'font-semibold': active,
+              'text-slate-900': active,
+              'shadow-sm': active,
+              'font-medium': !active,
+              'text-slate-600': !active,
+              'hover:text-slate-900': !active
+            };
+
+        Object.entries(stateClasses).forEach(([className, enabled]) => {
+          link.classList.toggle(className, enabled);
+        });
+        if (active) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      });
+    };
+
+    syncActiveNav();
+    window.addEventListener('hashchange', syncActiveNav);
+  }
+
   function initMenu() {
     const btn = document.getElementById('menu-btn');
     const panel = document.getElementById('mobile-nav');
@@ -499,6 +540,7 @@
     renderProfileChip();
   }
 
+  initNav();
   initMenu();
   initProfile();
 })();
