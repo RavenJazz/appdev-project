@@ -1,57 +1,108 @@
-# Government Website
+# Government Website (e-Barangay Portal)
 
-A group project for a government website that handles government forms.
+A group project: an ASP.NET Core MVC web app where residents request, submit and track barangay documents and services online, and barangay staff review them.
+
+**Services covered:** Barangay Clearance, Certificate of Indigency, Certificate of Residency, Business Permit (application and renewal), Blotter / incident reports, Complaints, Special Event Permits, Pet Registration, and the Barangay Digital ID.
 
 ## Current Progress
-- **Backend (In Progress):** Added initial ASP.NET Core Web API code for form submissions and reference code lookups using an in-memory service while the database and frontend are still being built.
-- **Frontend (Implemented):** Citizen portal and staff console built from the Stitch "e-Barangay" design (see *Front End* below).
-- **Database (In Progress)**
 
-### In Database
-Currently, the website has no front-end(UI), therefore the database handling is splitted into two access:
-1. Client
-2. Administrative
+| Area | Status |
+|---|---|
+| **Backend (REST API)** | Implemented. Submit, track, update, delete, list and change status of requests. Uses the database-backed service. |
+| **Database** | Implemented. SQLite with Entity Framework Core migrations. |
+| **Front end** | Implemented. Citizen portal and staff console built from the Stitch "e-Barangay" design (see *Front End* below). |
+| **Authentication / login** | Not yet implemented. See *Known Limitations*. |
 
-For the Client Side, the website could do these four functionalities: 
-- Accept a submission of a request
-- Track a request
-- Update a request
-- Delete a request
+### Features
 
-While for the Administrative Side:
-- There is still no functionalities here as it is currently in progress.
+**Citizen side**
+- Browse the service catalog and apply for any service through a form
+- Receive a reference code on submission and track the request's status
+- Edit details while a request is pending, or withdraw it
+- Apply for a Barangay Digital ID and view it with a QR code
+- Verify a Digital ID through its public verification page
 
-**Known Issue (cause found):**
-  - The old placeholder form sent `contactNumber: ""` when the field was left blank, and the API's `[Phone]` validation rejects an empty string with HTTP 400, so nothing was saved. The new forms omit the field when it is empty. (If you add other clients, send `null`/omit instead of `""`.)
+**Staff side (`/Admin`)**
+- View all submissions with status counts, search and filters
+- Review submitted details, change the status, and leave a note for the resident
+- Delete a record
+
+### Known Issue (resolved)
+The original placeholder form sent `contactNumber: ""` when the field was left blank, and the API's `[Phone]` validation rejects an empty string with HTTP 400, so nothing was saved. The new forms omit the field when it is empty. (If you add other clients, send `null` or omit the field instead of `""`.)
+
+### Known Limitations
+- **No authentication.** `/Admin` and the list/update/delete API endpoints are open to anyone who can reach the site. Add login and role checks before any real deployment.
+- **No notifications.** Residents see updates only by tracking their reference code.
+- **No file or photo upload.** The Digital ID shows the resident's initials, and the photo is meant to be captured at the Barangay Hall.
+- **Sample content.** Fees, turnaround times, requirements, the privacy notice and the dashboard announcement are placeholders. Replace them with your barangay's actual details.
+
+---
+
+## API Endpoints
+
+Base route: `api/forms/submissions`
+
+| Method | Route | Purpose |
+|---|---|---|
+| `POST` | `/api/forms/submissions` | Submit a request (returns a reference code) |
+| `GET` | `/api/forms/submissions/{referenceCode}` | Look up one request |
+| `PUT` | `/api/forms/submissions/{referenceCode}` | Update the applicant's details |
+| `DELETE` | `/api/forms/submissions/{referenceCode}` | Delete / withdraw a request |
+| `GET` | `/api/forms/submissions` | List all requests (staff) |
+| `PATCH` | `/api/forms/submissions/{referenceCode}/status` | Set status and review notes (staff) |
+
+---
+
+## Project Structure
+
+```
+GovernmentWebsite/
+├── Controllers/    Page controllers (Home, Services, Requests, DigitalId, Admin) and the
+│                   FormSubmissionsController API
+├── Views/          Razor pages (.cshtml); Shared/ holds the layout and reusable parts
+├── Models/         FormSubmission (database entity), ServiceCatalog (service definitions),
+│                   BarangayOptions, ServiceTheme, ErrorViewModel
+├── Contracts/      Request and response records for the API
+├── Services/       IFormSubmissionService with DbFormSubmissionService and InMemoryFormSubmissionService
+├── Data/           ApplicationDbContext (Entity Framework Core)
+├── Migrations/     Database schema history
+├── wwwroot/        JavaScript, compiled CSS and libraries
+├── Styles/         Tailwind CSS source
+├── Program.cs      App startup and service registration
+├── appsettings.json
+└── GovernmentWebsite.db   SQLite database file
+```
+
+**How a submission flows:** the browser posts JSON to `FormSubmissionsController`, which calls `IFormSubmissionService`. `Program.cs` registers `DbFormSubmissionService` as the implementation, and it saves a `FormSubmission` through `ApplicationDbContext` into `GovernmentWebsite.db`. `InMemoryFormSubmissionService` is an alternative implementation that keeps data in memory only; switch to it by changing the registration line in `Program.cs`.
 
 ---
 
 ## Front End
 
-Pages (Razor views + vanilla JS, styled with Tailwind CSS compiled from the Stitch design tokens):
+Pages (Razor views + vanilla JavaScript, styled with Tailwind CSS compiled from the Stitch design tokens):
 
 | Route | Purpose |
 |---|---|
 | `/` | Dashboard: request tracker, Digital ID, service catalog |
-| `/apply/{slug}` | Application form for each service (clearance, indigency, residency, business permit + renewal, blotter, complaint, special permit, pet registration, digital ID) |
+| `/apply/{slug}` | Application form for each service |
 | `/track`, `/track/{code}` | Look up a request by reference code; edit details or withdraw it |
 | `/digital-id`, `/verify/{code}` | Resident ID card with QR code, and the public verification page the QR opens |
-| `/Admin` | Staff console: filter, review, set status + notes, delete |
+| `/Admin` | Staff console: filter, review, set status and notes, delete |
 
 How it is organised:
-- `Models/ServiceCatalog.cs` is the single source of truth for every service (card text, fee, form fields). Add a service by adding an entry; the dashboard, form, tracker and staff console pick it up. **Fees, turnaround times and requirements are sample values; replace them with your barangay's Citizen's Charter.**
+- `Models/ServiceCatalog.cs` is the single source of truth for every service (card text, fee, form fields). Add a service by adding an entry; the dashboard, form, tracker and staff console pick it up.
 - `appsettings.json` -> `"Barangay"` holds the barangay name, address, hotline and office hours shown on every page.
 - `wwwroot/js/site.js` (shared helpers), `forms.js` (catalog-driven form renderer), plus one script per page.
-- No login exists yet, so a device remembers its own submitted reference codes (and an optional resident profile) in the browser's localStorage. Residents on another device use the reference code on `/track`.
+- With no login yet, a device remembers its own submitted reference codes (and an optional resident profile) in the browser's localStorage. Residents on another device use the reference code on `/track`.
 
 ### Changing styles
-The compiled stylesheet `wwwroot/css/site.css` is committed, so `dotnet run` needs no Node. To change the design, edit `Styles/site.src.css` / `tailwind.config.js` (or any class in a view) and rebuild:
+The compiled stylesheet `wwwroot/css/site.css` is committed, so `dotnet run` needs no Node. To change the design, edit `Styles/site.src.css` or `tailwind.config.js` (or any class in a view) and rebuild:
 ```bash
 cd GovernmentWebsite
-npm install      # first time only
+npm install         # first time only
 npm run build:css   # or: npm run watch:css
 ```
-The primary button / focus colour is the `brand` colour in `tailwind.config.js`.
+The primary button and focus colour is the `brand` colour in `tailwind.config.js`.
 
 ---
 
@@ -93,4 +144,5 @@ The primary button / focus colour is the `brand` colour in `tailwind.config.js`.
 
 ### 💾 Database Setup
 * The project uses **SQLite** (`GovernmentWebsite.db`), which runs locally without requiring an external database server (no SQL Server setup needed).
-* All tables and migrations are pre-configured and ready to use.
+* All tables and migrations are pre-configured and ready to use. The connection string is `DefaultConnection` in `appsettings.json`.
+* To apply schema changes after editing the model, use `dotnet ef migrations add <Name>` followed by `dotnet ef database update`.
